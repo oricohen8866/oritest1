@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>זמרים ישראלים</title>
+<style>
+  :root {
+    --bg: #0f1020;
+    --card: #1a1c33;
+    --accent: #ffb703;
+    --accent2: #fb8500;
+    --text: #f5f5f7;
+    --muted: #a3a6c2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 48px 20px 28px;
+    text-align: center;
+    background: linear-gradient(135deg, #1b1f4b, #3a0ca3 60%, #7209b7);
+  }
+  header h1 { margin: 0 0 8px; font-size: 2.6rem; }
+  header p { margin: 0; color: #e0e0ff; }
+  .controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 24px 16px 8px;
+  }
+  .controls input, .controls select {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #333660;
+    background: var(--card);
+    color: var(--text);
+    font-size: 1rem;
+    min-width: 220px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 22px;
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+  .photo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+  .placeholder {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    font-weight: bold;
+    color: #0f1020;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+  .info { padding: 16px 18px 20px; }
+  .info h2 { margin: 0 0 4px; font-size: 1.3rem; }
+  .genre {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: #0f1020;
+    background: var(--accent);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .info p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 0.95rem; }
+  .empty { text-align: center; color: var(--muted); padding: 40px; display: none; }
+  footer { text-align: center; color: var(--muted); padding: 30px 16px 40px; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>זמרים ישראלים</h1>
+  <p>מבחר מהשמות הגדולים והמוכרים של המוזיקה הישראלית</p>
+</header>
+
+<div class="controls">
+  <input type="search" id="search" placeholder="חיפוש לפי שם...">
+  <select id="genre">
+    <option value="all">כל הז'אנרים</option>
+    <option value="פופ">פופ</option>
+    <option value="מזרחית">מזרחית</option>
+    <option value="רוק">רוק</option>
+    <option value="שירי ארץ ישראל">שירי ארץ ישראל</option>
+    <option value="ים-תיכוני">ים-תיכוני</option>
+  </select>
+</div>
+
+<main class="grid" id="grid"></main>
+<p class="empty" id="empty">לא נמצאו זמרים התואמים לחיפוש.</p>
+
+<footer>
+  תמונות: הוסיפו קובץ תמונה בשם המתאים בתיקייה <code>images</code> (לדוגמה <code>ofra-haza.jpg</code>).
+</footer>
+
+<script>
+  const singers = [
+    { name: "עופרה חזה", file: "ofra-haza", genre: "מזרחית", bio: "אחת הזמרות המפורסמות בתולדות המוזיקה הישראלית, ששילבה מוזיקה מזרחית עם פופ עולמי." },
+    { name: "אריק איינשטיין", file: "arik-einstein", genre: "שירי ארץ ישראל", bio: "זמר, שחקן ואחד הדמויות המשפיעות והאהובות ביותר בתרבות הישראלית." },
+    { name: "נעמי שמר", file: "naomi-shemer", genre: "שירי ארץ ישראל", bio: "משוררת וכותבת שירים, מחברת השיר \"ירושלים של זהב\"." },
+    { name: "שלמה ארצי", file: "shlomo-artzi", genre: "רוק", bio: "זמר וכותב שירים, מאבות הרוק הישראלי ובעל קריירה ארוכה ומגוונת." },
+    { name: "עידן רייכל", file: "idan-raichel", genre: "ים-תיכוני", bio: "מוזיקאי ויוצר, ידוע בפרויקט המוזיקלי הבין-תרבותי שלו שמשלב מוזיקה מכל העולם." },
+    { name: "שרית חדד", file: "sarit-hadad", genre: "מזרחית", bio: "זמרת פופ ומזרחית, ממגדולות הכוכבות של המוזיקה הישראלית בשנים האחרונות." },
+    { name: "אייל גולן", file: "eyal-golan", genre: "מזרחית", bio: "זמר פופ ומזרחית, בעל קהל מעריצים גדול ושיריו נשמעים ברדיו ובהופעות." },
+    { name: "חנן בן ארי", file: "hanan-ben-ari", genre: "פופ", bio: "זמר ויוצר, ידוע בשירים רבים שהפכו ללהיטים בקרב קהל רחב." },
+    { name: "קרן פלס", file: "keren-peles", genre: "פופ", bio: "זמרת ויוצרת פופ, ידועה בקולה ובשירים שהפכו לחלק מהפלייליסט הישראלי." },
+    { name: "ריטה", file: "rita", genre: "פופ", bio: "זמרת פופ ישראלית, אחת הפופולריות והמוערכות בתחומה." },
+    { name: "יהודה פוליקר", file: "yehuda-poliker", genre: "שירי ארץ ישראל", bio: "זמר ויוצר, מוכר במיוחד בזכות שירי הארץ ושירי הכתיבה האישית שלו." },
+    { name: "קובי פרץ", file: "kobi-peretz", genre: "מזרחית", bio: "זמר ואמן מזרחית, בעל קול חזק ומוכר בקרב קהל רחב." },
+    { name: "נורית גלרון", file: "nurit-galron", genre: "פופ", bio: "זמרת ואמנית ישראלית, מהקולות המזוהים עם הפופ הישראלי." }
+  ];
+
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("empty");
+  const search = document.getElementById("search");
+  const genreSelect = document.getElementById("genre");
+
+  function makeCard(s) {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.className = "photo";
+    img.alt = s.name;
+    img.src = "images/" + s.file + ".jpg";
+    img.onerror = function () {
+      const ph = document.createElement("div");
+      ph.className = "placeholder";
+      ph.textContent = s.name.charAt(0);
+      img.replaceWith(ph);
+    };
+
+    const info = document.createElement("div");
+    info.className = "info";
+    info.innerHTML =
+      '<span class="genre"></span><h2></h2><p></p>';
+    info.querySelector(".genre").textContent = s.genre;
+    info.querySelector("h2").textContent = s.name;
+    info.querySelector("p").textContent = s.bio;
+
+    card.append(img, info);
+    return card;
+  }
+
+  function render() {
+    const q = search.value.trim();
+    const g = genreSelect.value;
+    grid.innerHTML = "";
+    const list = singers.filter(s =>
+      s.name.includes(q) && (g === "all" || s.genre === g)
+    );
+    list.forEach(s => grid.appendChild(makeCard(s)));
+    empty.style.display = list.length ? "none" : "block";
+  }
+
+  search.addEventListener("input", render);
+  genreSelect.addEventListener("change", render);
+  render();
+</script>
+
+</body>
+</html>
